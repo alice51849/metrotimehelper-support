@@ -188,6 +188,31 @@ class PageParser(html.parser.HTMLParser):
         self.text.append(data)
 
 
+# Reviewed first-party paid download links (visitor line). Deliberately written out here, not
+# derived from source/paid_links.json, so a change to that file cannot approve itself.
+# Locale -> (App Store storefront, page code segment); "" is the x-default root.
+REVIEWED_PAID_PAGES = {
+    "": ("us", "en"), "en-US": ("us", "us"), "en-GB": ("gb", "gb"), "en-AU": ("au", "au"),
+    "en-CA": ("ca", "ca"), "ja": ("jp", "jp"), "ko": ("kr", "kr"), "th": ("th", "th"),
+    "vi": ("vn", "vn"), "id": ("id", "id"), "ms": ("my", "my"),
+}
+
+
+def reviewed_paid_links(locale: str | None, page: str) -> set[str]:
+    """The exact App Store and Google Play URLs this one page may link to."""
+    entry = REVIEWED_PAID_PAGES.get(locale or "")
+    kind = {"index": "i", "support": "s"}.get(page)
+    if not entry or not kind:
+        return set()
+    store, segment = entry
+    code = f"sqd1129m_metrotimehelper_{segment}{kind}"
+    return {
+        f"https://apps.apple.com/{store}/app/id6819061896?pt=118326163&ct={code}&mt=8",
+        "https://play.google.com/store/apps/details?id=com.alice51849.metrotimehelper.paid"
+        f"&referrer=utm_source%3D{code}%26utm_campaign%3Dmetrotimehelper",
+    }
+
+
 def check_page(tr: dict, locale: str | None, page: str) -> None:
     path = gen.output_path(locale, page)
     label = str(path.relative_to(ROOT))
@@ -231,7 +256,7 @@ def check_page(tr: dict, locale: str | None, page: str) -> None:
             continue
         parsed = urllib.parse.urlparse(ref)
         if parsed.scheme or parsed.netloc:
-            allowed = (tag == "link" and ref.startswith(gen.BASE_URL)) or (tag == "a" and ref == gen.PLAY_URL)
+            allowed = (tag == "link" and ref.startswith(gen.BASE_URL)) or (tag == "a" and ref == gen.PLAY_URL) or (tag == "a" and ref in reviewed_paid_links(locale, page))
             if not allowed:
                 fail(f"{label}: external resource {ref}")
             continue

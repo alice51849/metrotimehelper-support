@@ -1,0 +1,77 @@
+{
+  "app_id": "6819061896",
+  "provider": "118326163",
+  "code_prefix": "sqd1129m_metrotimehelper_",
+  "cards": {
+    "paid_download": "i",
+    "platforms": "s"
+  },
+  "locales": {
+    "": {
+      "store": "us",
+      "code": "en",
+      "ios_label": "iPhone version: App Store",
+      "play_label": "Android version: Google Play"
+    },
+    "en-US": {
+      "store": "us",
+      "code": "us",
+      "ios_label": "iPhone version: App Store",
+      "play_label": "Android version: Google Play"
+    },
+    "en-GB": {
+      "store": "gb",
+      "code": "gb",
+      "ios_label": "iPhone version: App Store",
+      "play_label": "Android version: Google Play"
+    },
+    "en-AU": {
+      "store": "au",
+      "code": "au",
+      "ios_label": "iPhone version: App Store",
+      "play_label": "Android version: Google Play"
+    },
+    "en-CA": {
+      "store": "ca",
+      "code": "ca",
+      "ios_label": "iPhone version: App Store",
+      "play_label": "Android version: Google Play"
+    },
+    "ja": {
+      "store": "jp",
+      "code": "jp",
+      "ios_label": "iPhone版：App Store",
+      "play_label": "Android版：Google Play"
+    },
+    "ko": {
+      "store": "kr",
+      "code": "kr",
+      "ios_label": "iPhone 버전: App Store",
+      "play_label": "Android 버전: Google Play"
+    },
+    "th": {
+      "store": "th",
+      "code": "th",
+      "ios_label": "เวอร์ชัน iPhone: App Store",
+      "play_label": "เวอร์ชัน Android: Google Play"
+    },
+    "vi": {
+      "store": "vn",
+      "code": "vn",
+      "ios_label": "Phiên bản iPhone: App Store",
+      "play_label": "Phiên bản Android: Google Play"
+    },
+    "id": {
+      "store": "id",
+      "code": "id",
+      "ios_label": "Versi iPhone: App Store",
+      "play_label": "Versi Android: Google Play"
+    },
+    "ms": {
+      "store": "my",
+      "code": "my",
+      "ios_label": "Versi iPhone: App Store",
+      "play_label": "Versi Android: Google Play"
+    }
+  }
+}

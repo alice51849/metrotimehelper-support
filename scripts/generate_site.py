@@ -21,6 +21,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 SOURCE_ROOT = ROOT / "source"
 LOCALE_ROOT = SOURCE_ROOT / "locales"
 SITE_PATH = SOURCE_ROOT / "site.json"
+PAID_LINKS = json.loads((SOURCE_ROOT / "paid_links.json").read_text(encoding="utf-8"))
 
 PAGES = ("index", "support", "privacy")
 PAGE_FILES = {"index": "index.html", "support": "support.html", "privacy": "privacy.html"}
@@ -220,10 +221,28 @@ def play_link(section_id: str, label: str) -> str:
     return f'<p class="play-row"><a class="play-link" href="{esc(PLAY_URL)}" rel="noopener">{esc(label)}</a></p>'
 
 
-def cards(sections: list[dict[str, str]], heading_id: str, heading: str, extra_class: str = "", numbered: bool = False, play_label: str = "") -> str:
+def paid_rows(section_id: str, locale: str | None) -> str:
+    """Tracked App Store + Google Play rows for the visitor-line locales; "" elsewhere.
+
+    One code per page (iOS ct == Play utm_source), from source/paid_links.json.
+    """
+    entry = PAID_LINKS["locales"].get(locale or "")
+    kind = PAID_LINKS["cards"].get(section_id)
+    if not entry or not kind:
+        return ""
+    code = f'{PAID_LINKS["code_prefix"]}{entry["code"]}{kind}'
+    ios = f'https://apps.apple.com/{entry["store"]}/app/id{PAID_LINKS["app_id"]}?pt={PAID_LINKS["provider"]}&ct={code}&mt=8'
+    android = f'{PLAY_URL}&referrer=utm_source%3D{code}%26utm_campaign%3Dmetrotimehelper'
+    return "".join(
+        f'<p class="play-row"><a class="play-link" href="{esc(url)}" rel="noopener">{esc(label)}</a></p>'
+        for url, label in ((ios, entry["ios_label"]), (android, entry["play_label"]))
+    )
+
+
+def cards(sections: list[dict[str, str]], heading_id: str, heading: str, extra_class: str = "", numbered: bool = False, play_label: str = "", locale: str | None = None) -> str:
     tag = "ol" if numbered else "ul"
     items = "\n".join(
-        f'      <li><article class="card" id="{esc(s["id"])}"><h3>{esc(s["title"])}</h3><p>{esc(s["body"])}</p>{play_link(s["id"], play_label)}</article></li>'
+        f'      <li><article class="card" id="{esc(s["id"])}"><h3>{esc(s["title"])}</h3><p>{esc(s["body"])}</p>{paid_rows(s["id"], locale) or play_link(s["id"], play_label)}</article></li>'
         for s in sections
     )
     return (
@@ -302,7 +321,7 @@ def body_markup(item: dict[str, Any], locale: str | None, page: str) -> str:
             "    </div>\n"
             "  </section>"
         )
-        parts = [cards(home["sections"], "features-heading", home["section_title"]), links]
+        parts = [cards(home["sections"], "features-heading", home["section_title"], locale=locale), links]
         guides = guides_markup(locale)
         if guides:
             parts.append(guides)
@@ -311,7 +330,7 @@ def body_markup(item: dict[str, Any], locale: str | None, page: str) -> str:
         sup = item["support"]
         return "\n  ".join([
             cards(sup["howto"], "howto-heading", sup["howto_title"], numbered=True),
-            cards(sup["faq"], "faq-heading", sup["faq_title"], " faq", play_label=item["play_label"]),
+            cards(sup["faq"], "faq-heading", sup["faq_title"], " faq", play_label=item["play_label"], locale=locale),
         ])
     pri = item["privacy"]
     return cards(pri["sections"], "policy-heading", pri["section_title"], " policy", play_label=item["play_label"])
